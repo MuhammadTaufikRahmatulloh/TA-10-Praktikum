@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediksi Penyakit Liver</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>🩺 Prediksi Penyakit Liver</h1>
+    <p style="text-align:center; color:#888; font-size:14px;">
+        Isi semua data lalu klik <b>Prediksi Sekarang</b> untuk melihat hasil
+    </p>
+
+    <!-- ================= FORM INPUT ================= -->
+    <form method="POST">
+        <div class="grid">
+            <input type="number" step="any" name="age" placeholder="Umur" required>
+
+            <select name="gender">
+                <option value="1">Laki-laki</option>
+                <option value="0">Perempuan</option>
+            </select>
+
+            <input type="number" step="any" name="total_bilirubin" placeholder="Total Bilirubin (mg/dL)" required>
+            <input type="number" step="any" name="direct_bilirubin" placeholder="Direct Bilirubin (mg/dL)" required>
+            <input type="number" step="any" name="alkaline_phosphotase" placeholder="Alkaline Phosphatase (IU/L)" required>
+            <input type="number" step="any" name="alt" placeholder="ALT (IU/L)" required>
+            <input type="number" step="any" name="ast" placeholder="AST (IU/L)" required>
+            <input type="number" step="any" name="total_proteins" placeholder="Total Protein (g/dL)" required>
+            <input type="number" step="any" name="albumin" placeholder="Albumin (g/dL)" required>
+            <input type="number" step="any" name="ag_ratio" placeholder="A/G Ratio" required>
+        </div>
+
+        <button type="submit">🔍 Prediksi Sekarang</button>
+    </form>
+
+    <!-- ================= HASIL ================= -->
+    {% if prediction %}
+
+    <!-- HASIL PREDIKSI -->
+    <div class="result">
+        <h2>Hasil Prediksi</h2>
+        <p>{{ prediction }}</p>
+
+        <p><strong>Confidence Model:</strong></p>
+        <div class="confidence-bar">
+            <div class="confidence-fill" style="width: {{ probability }}%;">
+                {{ probability }}%
+            </div>
+        </div>
+    </div>
+
+    <!-- RINGKASAN DATA -->
+    {% if summary %}
+    <div class="result">
+        <h3>Ringkasan Data Pasien</h3>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Nilai</th>
+                <th>Status</th>
+            </tr>
+
+            {% for key, value in summary.items() %}
+            <tr>
+                <td>{{ key }}</td>
+                <td>{{ value }}</td>
+                <td>
+                    {% if normal_status.get(key) %}
+                        {% if normal_status[key] == 'Normal' %}
+                            <span style="color:green;">Normal</span>
+                        {% else %}
+                            <span style="color:red;">Tidak Normal</span>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- GRAFIK -->
+    {% if chart_labels %}
+    <div class="result">
+        <h3>Grafik Nilai Input Pasien</h3>
+        <canvas id="inputChart"></canvas>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+
+<!-- ================= SCRIPT GRAFIK ================= -->
+{% if chart_labels %}
+<script>
+const ctx = document.getElementById('inputChart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ chart_labels | tojson }},
+        datasets: [{
+            label: 'Nilai Input',
+            data: {{ chart_values | tojson }},
+            backgroundColor: {{ chart_colors | tojson }},
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+
+</body>
+</html>
